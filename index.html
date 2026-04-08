@@ -1,560 +1,362 @@
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>에어제타 운항일반교범(FOM) 신구대조표</title>
+<title>규정 관리 시스템 로드맵</title>
 <style>
-:root{
-  --blue:#0056b3;--blue-dark:#003d82;--blue-light:#e8f0fb;--blue-mid:#ccddf5;
-  --red:#c0392b;--red-light:#fdecea;
-  --green:#1a7a3c;--green-light:#eaf6ee;
-  --amber:#b7770d;--amber-light:#fff8e6;
-  --purple:#6a3aad;--purple-light:#f2eeff;
-  --gray:#6c757d;--gray-light:#f5f6fa;--border:#dee2e6;
-  --text:#212529;--shadow:0 2px 10px rgba(0,0,0,0.08);
-  --fs:17px;--fs-sm:15px;--fs-xs:13px;
-}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;font-size:var(--fs);color:var(--text);background:#eef1f6;line-height:1.6}
-
-/* HEADER */
-.hdr{background:linear-gradient(135deg,#002d62,var(--blue-dark));color:#fff;padding:24px 32px}
-.hdr h1{font-size:22px;font-weight:800;letter-spacing:-0.4px}
-.hdr .sub{font-size:var(--fs-sm);opacity:.8;margin-top:5px}
-.hdr-meta{display:flex;gap:20px;margin-top:14px;font-size:var(--fs-xs);opacity:.72;flex-wrap:wrap}
-
-/* SUMMARY CARDS */
-.summary-bar{display:flex;gap:14px;padding:18px 32px;flex-wrap:wrap}
-.card{flex:1;min-width:180px;background:#fff;border-radius:12px;padding:16px 20px;box-shadow:var(--shadow);cursor:pointer;transition:all .2s;border:2px solid transparent}
-.card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.13)}
-.card.active{border-color:var(--blue)}
-.card .lbl{font-size:var(--fs-xs);color:var(--gray);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
-.card .val{font-size:32px;font-weight:800;margin-top:4px;color:var(--blue)}
-.card .bkdn{font-size:var(--fs-xs);color:var(--gray);margin-top:7px;display:flex;gap:10px;flex-wrap:wrap}
-.b신설{color:var(--green);font-weight:700}
-.b삭제{color:var(--red);font-weight:700}
-.b수정{color:var(--amber);font-weight:700}
-.b보충{color:var(--purple);font-weight:700}
-
-/* FILTERS */
-.filters{background:#fff;padding:14px 32px;border-bottom:1px solid var(--border);display:flex;gap:10px;flex-wrap:wrap;align-items:center;position:sticky;top:0;z-index:99;box-shadow:0 1px 6px rgba(0,0,0,.06)}
-.filters .lbl2{font-size:var(--fs-xs);font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:.5px;margin-right:4px}
-.fbtn{border:1.5px solid var(--border);background:var(--gray-light);border-radius:20px;padding:6px 16px;font-size:var(--fs-sm);cursor:pointer;transition:all .15s;font-family:inherit;font-weight:600}
-.fbtn:hover{background:var(--blue-light);border-color:var(--blue)}
-.fbtn.a{background:var(--blue);color:#fff;border-color:var(--blue)}
-.fbtn.a-신설{background:var(--green);color:#fff;border-color:var(--green)}
-.fbtn.a-삭제{background:var(--red);color:#fff;border-color:var(--red)}
-.fbtn.a-수정{background:#d68910;color:#fff;border-color:#d68910}
-.fbtn.a-보충{background:var(--purple);color:#fff;border-color:var(--purple)}
-.divider{width:1px;height:22px;background:var(--border)}
-.sw{margin-left:auto;position:relative}
-.sw input{border:1.5px solid var(--border);border-radius:20px;padding:8px 16px 8px 36px;font-size:var(--fs-sm);width:240px;font-family:inherit;outline:none;transition:border-color .2s}
-.sw input:focus{border-color:var(--blue)}
-.sw .si{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--gray);font-size:var(--fs-sm)}
-
-/* TABLE WRAPPER */
-.tw{padding:18px 32px}
-.ri{font-size:var(--fs-xs);color:var(--gray);margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
-.ebtn{border:1.5px solid var(--border);background:#fff;border-radius:8px;padding:6px 14px;font-size:var(--fs-xs);cursor:pointer;font-family:inherit;transition:all .15s;font-weight:600}
-.ebtn:hover{background:var(--blue-light);border-color:var(--blue);color:var(--blue)}
-
-table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
-thead th{background:var(--blue-dark);color:#fff;padding:12px 14px;text-align:left;font-size:var(--fs-sm);font-weight:700;letter-spacing:.3px;white-space:nowrap}
-th:first-child{width:50px;text-align:center}
-th.cs{width:100px}
-th.ct{width:70px}
-th.cc{width:108px}
-th.co,th.cn{width:auto}
-th.cr{width:210px}
-th.ce{width:40px}
-
-tbody tr{border-bottom:1px solid var(--border);transition:background .1s}
-tbody tr:last-child{border-bottom:none}
-tbody tr:hover{background:var(--blue-light)}
-tbody tr.expanded{background:#f0f6ff}
-td{padding:11px 14px;vertical-align:middle;font-size:var(--fs-sm)}
-td.seq{text-align:center;color:var(--gray);font-size:var(--fs-xs)}
-td.sec{font-family:'Consolas',monospace;font-size:var(--fs-xs);color:var(--blue);font-weight:700}
-td.cont{max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
-td.cont:hover{text-decoration:underline;color:var(--blue)}
-td.rc{font-size:var(--fs-xs);color:var(--gray)}
-
-.tbadge{display:inline-block;padding:3px 11px;border-radius:14px;font-size:var(--fs-xs);font-weight:700}
-.tbadge.신설{background:var(--green-light);color:var(--green)}
-.tbadge.삭제{background:var(--red-light);color:var(--red)}
-.tbadge.수정{background:var(--amber-light);color:var(--amber);border:1px solid #f5e0a0}
-.tbadge.보충{background:var(--purple-light);color:var(--purple);border:1px solid #d0b8f0}
-
-.exbtn{background:none;border:none;cursor:pointer;color:var(--gray);font-size:16px;padding:3px 5px;transition:transform .2s;border-radius:5px}
-.exbtn:hover{background:var(--blue-mid);color:var(--blue)}
-.exbtn.open{transform:rotate(90deg);color:var(--blue)}
-
-/* DETAIL ROW */
-.drow{display:none}
-.drow.vis{display:table-row}
-.drow td{padding:0}
-
-.dbox{background:#f5f8fd;border-top:2px solid var(--blue-mid)}
-.dlegend{display:flex;gap:18px;font-size:var(--fs-xs);padding:10px 20px 0;background:#f5f8fd}
-.dlegend span{display:flex;align-items:center;gap:6px;color:var(--gray)}
-.dswatch{display:inline-block;width:32px;height:14px;border-radius:3px;vertical-align:middle}
-
-.dgrid{display:grid;grid-template-columns:1fr 1fr;background:#f5f8fd}
-.dcol{padding:16px 20px}
-.dcol:first-child{border-right:2px solid var(--blue-mid)}
-.dhead{font-size:var(--fs-xs);font-weight:800;color:var(--gray);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;display:flex;align-items:center;gap:7px}
-.dot{width:10px;height:10px;border-radius:50%}
-.dot-현행{background:#adb5bd}
-.dot-개정{background:var(--blue)}
-
-.dtext{font-size:var(--fs-sm);line-height:1.85;white-space:pre-wrap;word-break:break-all}
-.dtext.del-all{color:var(--red);text-decoration:line-through}
-.dtext.new-all{color:var(--green)}
-
-/* Inline diff spans */
-.dd{color:var(--red);text-decoration:line-through;background:#fdecea;border-radius:3px;padding:0 2px}
-.di{color:var(--blue);text-decoration:underline;background:#e8f0fb;border-radius:3px;padding:0 2px;font-weight:700}
-
-/* R30 section */
-.dr30{padding:12px 20px;background:#f9f7ff;border-top:1.5px solid #d8caf0;display:flex;gap:10px;align-items:flex-start}
-.dr30 .r30-icon{font-size:16px;flex-shrink:0;margin-top:1px}
-.dr30 .r30-body{font-size:var(--fs-sm)}
-.dr30 .r30-title{font-weight:800;color:var(--purple);margin-bottom:4px;font-size:var(--fs-xs)}
-.dr30 .r30-chap{display:inline-block;background:var(--purple-light);color:var(--purple);border-radius:6px;padding:2px 9px;font-size:var(--fs-xs);font-weight:700;margin-bottom:5px}
-.dr30 .r30-content{color:#444;font-size:var(--fs-xs);line-height:1.7;max-height:80px;overflow:hidden;transition:max-height .3s}
-.dr30 .r30-content.expanded{max-height:500px}
-.r30-toggle{background:none;border:none;cursor:pointer;color:var(--purple);font-size:var(--fs-xs);font-family:inherit;padding:2px 0;margin-top:3px;font-weight:700;text-decoration:underline}
-
-.dreason{padding:12px 20px;background:#fffdf0;border-top:1.5px solid #f5e0a0;font-size:var(--fs-sm)}
-.dreason strong{color:var(--amber);margin-right:6px}
-
-/* SUPPLEMENT highlight */
-tbody tr.supp-row td.sec{color:var(--purple)}
-
-/* Supplement rendered tables */
-.sp-section{margin-bottom:16px}
-.sp-section-title{font-size:var(--fs-sm);font-weight:800;color:var(--purple);margin-bottom:8px;padding-bottom:5px;border-bottom:2px solid var(--purple-light)}
-.sp-table{width:100%;border-collapse:collapse;font-size:var(--fs-sm);margin-bottom:10px}
-.sp-table th{background:#e8dff8;color:#3d1f8a;padding:9px 13px;text-align:left;font-weight:700;border:1.5px solid #c4aef0;white-space:nowrap}
-.sp-table td{padding:8px 13px;border:1px solid #d8caf0;vertical-align:top;line-height:1.6}
-.sp-table tbody tr:nth-child(even){background:#faf8ff}
-.sp-table tbody tr:hover{background:#f0eafe}
-.sp-table td.del-item{color:var(--red);text-decoration:line-through;font-style:italic}
-.sp-note{font-size:var(--fs-xs);color:#555;background:#fffdf4;border-left:3px solid #f5c842;padding:8px 12px;border-radius:0 4px 4px 0;margin-top:8px;line-height:1.7;white-space:pre-wrap}
-.sp-note strong{color:#8a6000}
-.sp-orig-box{background:#f9f7ff;border:1.5px solid #d0b8f0;border-radius:7px;padding:12px 16px;font-size:var(--fs-sm);color:#444;line-height:1.75}
-.sp-orig-label{font-size:var(--fs-xs);font-weight:800;color:var(--purple);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
-
-/* EMPTY */
-.empty{text-align:center;padding:60px;color:var(--gray)}
-.empty .icon{font-size:48px;margin-bottom:14px}
-.empty p{font-size:var(--fs-sm)}
-
-/* PAGINATION */
-.pg{display:flex;justify-content:center;align-items:center;gap:7px;padding:18px}
-.pb{border:1.5px solid var(--border);background:#fff;border-radius:7px;padding:6px 13px;font-size:var(--fs-sm);cursor:pointer;font-family:inherit;transition:all .15s;min-width:38px;text-align:center;font-weight:600}
-.pb:hover:not(:disabled){background:var(--blue-light);border-color:var(--blue);color:var(--blue)}
-.pb.active{background:var(--blue);color:#fff;border-color:var(--blue)}
-.pb:disabled{opacity:.4;cursor:default}
-.pi{font-size:var(--fs-xs);color:var(--gray);padding:0 8px}
-
-@media print{.filters,.pg,.ebtn,#summaryBar{display:none}}
+body{font-family:'맑은 고딕','Malgun Gothic',sans-serif;background:#f4f4ef;color:#1a1a1a;padding:24px;font-size:14px}
+.wrap{max-width:860px;margin:0 auto}
+.header-row{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;gap:12px;flex-wrap:wrap}
+h1{font-size:18px;font-weight:500;color:#1a1a1a}
+.subtitle{font-size:12px;color:#888;margin-bottom:14px}
+.reset-all{font-size:11px;padding:4px 10px;border:0.5px solid #d4d3cc;border-radius:6px;background:#fff;color:#5f5e5a;cursor:pointer;white-space:nowrap}
+.reset-all:hover{background:#f1efe8}
+.overall-progress{background:#fff;border:0.5px solid #d4d3cc;border-radius:10px;padding:14px 18px;margin-bottom:16px}
+.op-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.op-title{font-size:12px;font-weight:500;color:#1a1a1a}
+.op-count{font-size:12px;color:#5f5e5a}
+.progress-bar-bg{height:6px;background:#f1efe8;border-radius:3px;overflow:hidden}
+.progress-bar-fill{height:100%;background:#1D9E75;border-radius:3px;transition:width .4s ease}
+.phase-stats{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.stat-pill{font-size:10px;padding:2px 8px;border-radius:10px;border:0.5px solid #d4d3cc;color:#5f5e5a;white-space:nowrap}
+.stat-pill.done{background:#e6f4ea;border-color:#1D9E75;color:#085041}
+.stat-pill.active{background:#e3f0fb;border-color:#185FA5;color:#042C53}
+.sys-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.sys-box{border:0.5px solid #d4d3cc;border-radius:8px;padding:12px 14px;background:#fafaf8}
+.sys-title{font-size:12px;font-weight:500;color:#1a1a1a;margin-bottom:6px}
+.sys-sub{font-size:11px;color:#5f5e5a;line-height:1.6}
+.divider{height:0.5px;background:#d4d3cc;margin:14px 0 2px}
+.phase-row{border-radius:10px;overflow:hidden;border:0.5px solid #d4d3cc;margin-bottom:12px}
+.phase-top{display:grid;grid-template-columns:120px 1fr}
+.phase-label{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 10px;gap:4px;text-align:center}
+.phase-body{background:#fff;padding:14px 18px}
+.phase-title{font-size:13px;font-weight:500;color:#1a1a1a;margin-bottom:8px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tag{font-size:11px;padding:2px 8px;border-radius:4px;font-weight:500}
+.tag-free{background:#e6f4ea;color:#1e7e34}
+.tag-now{background:#e3f0fb;color:#0c447c}
+.tag-warn{background:#fff8e1;color:#856404}
+.tag-gray{background:#f1efe8;color:#5f5e5a}
+.phase-footer{background:#fafaf8;border-top:0.5px solid #f1efe8;padding:8px 18px;display:flex;align-items:center;gap:10px}
+.phase-mini-bar-bg{flex:1;height:4px;background:#f1efe8;border-radius:2px;overflow:hidden}
+.phase-mini-bar-fill{height:100%;background:#1D9E75;border-radius:2px;transition:width .3s}
+.phase-progress-text{font-size:10px;color:#5f5e5a;white-space:nowrap;min-width:42px;text-align:right}
+.phase-reset{font-size:10px;color:#b4b2a9;cursor:pointer;padding:0 4px;user-select:none}
+.phase-reset:hover{color:#5f5e5a}
+.items{display:flex;flex-direction:column;gap:3px}
+.item{display:flex;gap:10px;align-items:flex-start;padding:5px 6px;border-radius:6px;transition:background .15s;cursor:pointer;user-select:none}
+.item:hover{background:#fafaf8}
+.item.completed .item-text{text-decoration:line-through;color:#b4b2a9}
+.item.locked{cursor:default}
+.item.locked:hover{background:transparent}
+.cb-wrap{position:relative;width:16px;height:16px;flex-shrink:0;margin-top:1px}
+.cb-wrap input[type=checkbox]{position:absolute;opacity:0;width:100%;height:100%;margin:0;pointer-events:none}
+.cb-box{width:16px;height:16px;border:1.5px solid #d4d3cc;border-radius:3px;background:#fff;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0}
+.item.checked .cb-box{background:#1D9E75;border-color:#1D9E75}
+.item.checked .cb-box::after{content:'';display:block;width:4px;height:7px;border-right:1.5px solid #fff;border-bottom:1.5px solid #fff;transform:rotate(45deg) translate(-1px,-1px)}
+.item.key-item.checked .cb-box{background:#185FA5;border-color:#185FA5}
+.item.locked .cb-box{background:#f1efe8;border-color:#e0dfd8;cursor:default}
+.item.locked.checked .cb-box{background:#a8d5b8;border-color:#a8d5b8}
+.item.locked.checked .cb-box::after{content:'';display:block;width:4px;height:7px;border-right:1.5px solid #fff;border-bottom:1.5px solid #fff;transform:rotate(45deg) translate(-1px,-1px)}
+.item-text{font-size:12px;color:#5f5e5a;line-height:1.45;flex:1}
+.item-type{display:inline-block;font-size:10px;padding:1px 5px;border-radius:3px;margin-right:4px;vertical-align:middle;font-weight:500;white-space:nowrap}
+.type-done{background:#e6f4ea;color:#085041}
+.type-key{background:#e3f0fb;color:#042C53}
+.arrow-row{display:flex;justify-content:center;margin:2px 0;opacity:.25;font-size:14px}
+.phase-num{font-size:11px;font-weight:500;letter-spacing:.05em}
+.phase-name{font-size:12px;font-weight:500}
+.phase-period{font-size:10px;margin-top:2px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:11px;color:#5f5e5a;margin-top:16px;padding-top:12px;border-top:0.5px solid #d4d3cc;align-items:center}
+.legend-item{display:flex;align-items:center;gap:5px}
+.legend-cb{width:12px;height:12px;border-radius:2px;flex-shrink:0}
+.legend-note{margin-left:auto;font-size:10px;color:#b4b2a9}
+@media print{
+  body{background:#fff;padding:12px}
+  .reset-all,.phase-reset{display:none}
+  .phase-row{break-inside:avoid}
+}
 </style>
 </head>
 <body>
+<div class="wrap">
 
-<div class="hdr">
-  <h1>에어제타(주) 운항일반교범(FOM) 신구대조표</h1>
-  <div class="sub">Air Zeta Co., Ltd. — Flight Operations Manual (FOM) Amendment Comparison Table (R30 → 차기개정)</div>
-  <div class="hdr-meta">
-    <span>📋 대상: 제1~4장 + SUPPLEMENT</span>
-    <span>📄 기준: FOM R30 (2026.03.20 발효)</span>
-    <span>🔍 오타 등 경미한 사항 제외</span>
-    <span>📌 R30 대비 이동·변경 위치 표시</span>
+<div class="header-row">
+  <div>
+    <h1>규정 관리 시스템 현대화 로드맵</h1>
+    <div class="subtitle">에어제타 운항표준평가팀 · 비행안전문서 전자화 프로젝트 · 최종 업데이트 2026.04</div>
+  </div>
+  <button class="reset-all" onclick="resetAll()">전체 초기화</button>
+</div>
+
+<div class="overall-progress">
+  <div class="op-header">
+    <span class="op-title">전체 진행률</span>
+    <span class="op-count" id="overall-count">계산 중...</span>
+  </div>
+  <div class="progress-bar-bg"><div class="progress-bar-fill" id="overall-bar" style="width:0%"></div></div>
+  <div class="phase-stats" id="phase-stats"></div>
+</div>
+
+<div class="sys-row">
+  <div class="sys-box">
+    <div class="sys-title">E-DOC (기존 · 공식)</div>
+    <div class="sys-sub">폐쇄망 서버 운영<br>PDF 원본 + 버전 이력 보관<br>KAA752 공식 배포 채널<br>문서담당자 제·개정 관리<br><span style="color:#856404;font-weight:500">→ 변경 없음, 그대로 유지</span></div>
+  </div>
+  <div class="sys-box">
+    <div class="sys-title">HTML 뷰어 (신규 · 열람)</div>
+    <div class="sys-sub">E-DOC 위에 올라가는 인터페이스<br>조항 단위 탐색·검색·팝업 참조<br>EFB 오프라인 배포용 번들<br>AI 친화적 텍스트 구조 제공<br><span style="color:#1e7e34;font-weight:500">→ 이것이 이 프로젝트의 범위</span></div>
   </div>
 </div>
 
-<div class="summary-bar" id="summaryBar"></div>
+<div class="divider"></div>
 
-<div class="filters">
-  <span class="lbl2">장</span>
-  <button class="fbtn a" data-fc="전체">전체</button>
-  <button class="fbtn" data-fc="제1장 일반">제1장</button>
-  <button class="fbtn" data-fc="제2장 운항정책">제2장</button>
-  <button class="fbtn" data-fc="제3장 조종사">제3장</button>
-  <button class="fbtn" data-fc="제4장 기상">제4장</button>
-  <div class="divider"></div>
-  <span class="lbl2">구분</span>
-  <button class="fbtn a" data-ft="전체">전체</button>
-  <button class="fbtn" data-ft="신설">🟢 신설</button>
-  <button class="fbtn" data-ft="삭제">🔴 삭제</button>
-  <button class="fbtn" data-ft="수정">🟡 수정</button>
-  <button class="fbtn" data-ft="보충">🟣 SUPPLEMENT</button>
-  <div class="sw">
-    <span class="si">🔍</span>
-    <input type="text" id="srch" placeholder="항목·내용·사유 검색...">
-  </div>
-</div>
-
-<div class="tw">
-  <div class="ri">
-    <span id="rc"></span>
-    <button class="ebtn" onclick="exportCSV()">📥 CSV 내보내기</button>
-  </div>
-  <table id="mt">
-    <thead>
-      <tr>
-        <th>순번</th>
-        <th class="cs">항목</th>
-        <th class="ct">구분</th>
-        <th class="cc">장</th>
-        <th class="co">현 행</th>
-        <th class="cn">개정(안)</th>
-        <th class="cr">개정 사유</th>
-        <th class="ce"></th>
-      </tr>
-    </thead>
-    <tbody id="tb"></tbody>
-  </table>
-  <div class="pg" id="pg"></div>
-</div>
-
-<script>
-// ── Data ───────────────────────────────────────────────────────────────────
-const D={summary:{"제1장 일반":{신설:32,삭제:13,수정:9},"제2장 운항정책":{신설:24,삭제:1,수정:7},"제3장 조종사":{신설:2,삭제:0,수정:7},"제4장 기상":{신설:0,삭제:0,수정:1}},changes:[{seq:1,chapter:"제1장 일반",section:"1.3.1.2",type:"삭제",orig:"1.3.1.2 안전조사팀(팀장) 책임 및 권한\n가. 비행/지상안전에 관한 업무\n나. 안전조사 및 안전순찰 수행\n다. 안전조사, 보고서, 안전순찰, 안전점검에서 확인된 위해요인에 대한 위험관리\n라. 안전성과지표 모니터링 및 이상경향 발견 시 개선조치\n마. FOQA 프로그램 운영\n바. 안전정보 제공을 통한 안전증진\n사. 안전보안위원회(SRB) 안건 상정",new:"(삭제)",r30_content:"R30 제1장 총칙 1.3.1.2에 동일 내용 수록 — 개정판에서 1.4.1.2로 번호 재부여됨",r30_chapter:"제1장 총칙 → 1.4.1.2로 이동",reason:"R30 제1장 총칙에 수록된 항목. 개정판에서 항목 번호 재편(→ 1.4.x 체계로 이동)으로 삭제 처리되고 1.4.1.2로 신설"},
-{seq:2,chapter:"제1장 일반",section:"1.3.1.3",type:"삭제",orig:"1.3.1.3 안전심사팀(팀장) 책임 및 권한\n가. 안전심사를 통한 안전관리시스템 운영상태 모니터링\n나. 안전심사에서 확인된 위해요인에 대한 위험관리\n다. 안전정보 제공을 통한 안전증진\n라. 안전보안정책심의회 안건 상정\n마. IOSA 인증 및 갱신 총괄\n바. 국내외 감독기관의 전사적 종합점검에 대한 총괄",new:"(삭제)",r30_content:"R30 제1장 총칙 1.3.1.3에 동일 내용 수록",r30_chapter:"제1장 총칙 → 1.4.1.3으로 이동",reason:"장 구조 재편 — 1.3.x에서 1.4.x 체계로 번호 재부여됨 (내용 실질 변경 없음)"},
-{seq:3,chapter:"제1장 일반",section:"1.3.1.4",type:"삭제",orig:"1.3.1.4 항공보안팀 (팀장) 책임 및 권한\n가. 회사 내 전 부문 항공보안 업무 총괄지휘 관리감독\n나. 전 운항승무원 및 공항 또는 정비 지점 담당 유관부서 항공보안 점검\n다. 각종 항공 공항 관련 보안사고, 위협상황 조사 보고\n라. 전 직원 대상 항공보안 사고예방 및 사례교육\n마. 국제기구 국내 대외 기관 및 당사 보안점검 총괄업무 수행\n바. 보안검색 위탁업체 계약지도 및 감독 감시\n사. 탑승자 및 화물 보안규정 전체 총괄 및 직원 보호구역 출입증 관리",new:"(삭제)",r30_content:"R30 제1장 총칙 1.3.1.4에 동일 내용 수록",r30_chapter:"제1장 총칙 → 1.4.1.4로 이동",reason:"장 구조 재편 — 1.3.x에서 1.4.x 체계로 번호 재부여됨"},
-{seq:4,chapter:"제1장 일반",section:"1.3.3",type:"삭제",orig:"1.3.3 운항본부장(임원) 책임 및 권한\n가. 운항본부 업무 관장\n나. 운항업무에 대한 안전 및 보안 위험 관리\n다. 운항업무가 AOC와 운영기준의 조건 및 제한사항 관련 법규 및 회사의 표준을 준수하여 운영되도록 운항업무 전반에 대한 총괄적인 관리 및 감독",new:"(삭제)",r30_content:"R30 제1장 총칙 1.3.3에 동일 내용 수록",r30_chapter:"제1장 총칙 → 1.4.3으로 이동",reason:"장 구조 재편 — 1.3.3에서 1.4.3으로 번호 재부여됨"},
-{seq:5,chapter:"제1장 일반",section:"1.3.3.1",type:"삭제",orig:"1.3.3.1 운항품질팀 (팀장) 책임 및 권한\n가. 운항품질팀장의 자격요건 — 민간항공부문에서의 업무능력과 경험을 갖추었다고 판단되는 자에 한하여 사장에 의하여 임명\n나. 운항품질팀 (팀장) 책임과 권한 — 운항본부장 직속 팀, 품질관리 시스템 구축·운용, 안전품질심의위원회 운영, 안전관리시스템 이행관리 등",new:"(삭제)",r30_content:"R30 제1장 총칙 1.3.3.1에 수록",r30_chapter:"제1장 총칙 → 1.4.3.1로 이동",reason:"장 구조 재편 — 1.3.3.1에서 1.4.3.1로 번호 재부여됨"},
-{seq:6,chapter:"제1장 일반",section:"1.3.4",type:"삭제",orig:"1.3.4 운항기획부문 (담당) 책임 및 권한\n가. 운항기획부문의 적절한 자원(재정 및 인력) 제공 등 업무 관장\n나. 운항업무에 대한 안전 및 보안 위험 관리\n다. 운항업무가 AOC와 운영기준의 조건 및 제한사항, 관련 법규, 회사의 표준을 준수하여 운영되도록 통제 관리",new:"(삭제)",r30_content:"R30 제1장 총칙 1.3.4에 수록",r30_chapter:"제1장 총칙 → 1.4.4로 이동",reason:"장 구조 재편 — 1.3.4에서 1.4.4로 번호 재부여됨"},
-{seq:7,chapter:"제1장 일반",section:"1.3.4.1~1.3.5.2",type:"삭제",orig:"1.3.4.1 운항기획팀 / 1.3.4.2 운항훈련팀 / 1.3.4.3 운항표준평가팀 / 1.3.4.4 운항기술팀 / 1.3.5 안전운항부문 / 1.3.5.1 747 안전운항팀 / 1.3.5.2 737 & B767 안전운항팀 (각 팀별 책임 및 권한 세부 내용 포함)",new:"(삭제)",r30_content:"R30 제1장 총칙 1.3.4.1~1.3.5.3에 수록",r30_chapter:"제1장 총칙 → 1.4.4.1~1.4.5.2로 이동",reason:"장 구조 재편 — 7개 항목 일괄 번호 재부여 (1.3.4.x → 1.4.4.x, 1.3.5.x → 1.4.5.x)"},
-{seq:8,chapter:"제1장 일반",section:"1.1.5",type:"수정",orig:"1.1.5 제정 및 개정\n가. 최신의 절차나 정보를 제공하기 위하여 FOM 은 정기 (연 1회 이상) 및 수시로 개정한다.\n나. FORI(Flight Operations Reference & Information)를 제외한 부분에 대해 제정, 개정 및 폐기 시 국토교통부에 신고/인가 받아 운영한다.",new:"1.1.5 제정 및 개정\n가. FOM 제정, 개정, 폐기 및 관리감독 최종 책임은 운항기획부문장에게 있다.\n나. 최신의 절차나 정보를 제공하기 위하여 FOM 은 정기 (연 1회 이상) 및 수시로 개정한다.\n다. 각 장의 Supplement Page와 FORI(Flight Operations Reference & Information)를 제외한 부분에 대해 제정, 개정 및 폐기 시 국토교통부에 신고/인가 받아 운영한다.",r30_content:"R30 제1장 총칙 1.1.5: 가/나 2개 항목으로 구성. 제정·개정 최종 책임자 명시 없음. Supplement Page 별도 조항 없음.",r30_chapter:"제1장 총칙 (R30 1.1.5)",reason:"FOM 제정·개정 최종 책임자(운항기획부문장) 명시 신설 — '가'항 추가. Supplement Page를 신고·인가 제외 대상으로 명시 — 기존 'FORI만 제외'에서 'Supplement Page와 FORI 제외'로 확대"},
-{seq:9,chapter:"제1장 일반",section:"1.1.2",type:"수정",orig:"1.1.2 적용\n마. FOM 내용 중 긴급하게 개정이 요구되는 사항은 \"표준지시\"로 관련자에게 전파하고, 항공당국에 신고된 Bulletin 으로 발간되어 적용될 것이다. Bulletin 내용은 차기 FOM 개정 시 반영하도록 조치하여야 한다.",new:"1.1.2 적용\n마. FOM 내용 중 긴급하게 개정이 요구되는 사항은 \"표준지시\"로 관련자에게 전파하고, 국토부 감독관의 검토를 받아 발행된 Bulletin 을 통해 임시적으로 선적용될 것이다. Bulletin 내용은 차기 FOM 개정 시 반영하도록 조치하여야 한다.",r30_content:"R30: '항공당국에 신고된 Bulletin으로 발간되어 적용될 것이다'",r30_chapter:"제1장 총칙 (R30 1.1.2 마항)",reason:"Bulletin 발행 절차 명확화 — '항공당국에 신고된' → '국토부 감독관의 검토를 받아 발행된'으로 변경. '임시적으로 선적용'이라는 법적 효력 표현 추가"},
-{seq:10,chapter:"제1장 일반",section:"1.1.7.2",type:"수정",orig:"1.1.7.2 보유자의 의무\n가. 항상 최신의 상태로 유지 관리하고, 본 규정을 준수하여야 한다.\n나. 개정이 요구되는 사항에 대하여 운항담당임원에게 통보하여야 한다.",new:"1.1.7.2 규정 적용 대상의 의무\n가. 본 규정의 적용 대상은 다음의 의무가 있다.\n① 항상 최신의 상태로 유지 관리할 책임이 있다.\n② 개정이 요구되는 사항에 대하여 운항표준평가팀에 통보하여야 한다.\n③ 비행운영교범의 법적 권한의 내용을 준수하여야 하며 퇴직 또는 기타 사유로 보유의 필요성이 상실되는 경우 본 FOM을 폐기하여야 한다.",r30_content:"R30 1.1.7.2: 항목명 '보유자의 의무'. 통보 대상: '운항담당임원'. FOM 폐기 의무 조항 없음.",r30_chapter:"제1장 총칙 (R30 1.1.7.2)",reason:"① 항목명 변경: '보유자의 의무' → '규정 적용 대상의 의무'\n② 통보 대상 변경: '운항담당임원' → '운항표준평가팀'\n③ FOM 폐기 의무 조항 신설 (퇴직 등 보유 필요성 소멸 시)"},
-{seq:11,chapter:"제1장 일반",section:"1.2.2",type:"수정",orig:"운항규정 구분표 (4열: 운항규정 구분 | 회사 해당 매뉴얼 명칭 | 인가/신고)\n예: '운항일반 교범(FOM)' → '인가/신고'\n예: '훈련교범' → '운항승무원 훈련규정(FCTR)' → 인가",new:"운항규정 구분표 (5열로 확장: 운항규정 구분 | 회사 해당 매뉴얼 명칭 | 소관부서 | 비고)\n예: 'FOM' → 소관부서: 운항표준평가팀 → 비고: 신고규정(인가 받은 내용 제외)/인가규정(OPSPECS 인가분)/Supplement·FORI 불요\n예: '훈련교범' → '운항승무원 훈련교범(FOTM)' → 소관부서: 운항훈련팀 → 인가규정\n※ Note 추가: *(1)FOM 내용 중 별표36 제1호 가목 (6)(7)(38)은 OPSPECS A/B/C로 인가 받아 적용",r30_content:"R30: 3열 구조 (구분/명칭/인가신고). 소관부서 열 없음. 비고 열 없음.",r30_chapter:"제1장 총칙 (R30 1.2.2)",reason:"① 소관부서 열 추가 — 교범별 담당팀 명시로 책임소재 명확화\n② 비고 열 추가 — 신고·인가 법적 근거 및 OPSPECS 연계 명시\n③ FOTM으로 교범명 변경 (FCTR → FOTM)"},
-{seq:12,chapter:"제1장 일반",section:"1.2.2.1",type:"수정",orig:"가. 일반사항 참조: 'FOM 제2장 운항일반', 'FOM 제3장 정상운항절차', 'FOM 제4장 특수운항절차', 'FOM 제5장 비정상절차', 'FOM 제6장 안전 및 보안', 'FOM 제7장 운항관리'",new:"가. 일반사항 참조: 'FOM 제2장 운항정책', 'FOM 제6장 정상운항절차', 'FOM 제7장 비정상운항절차', 'FOM 제5장 운항관리', 'FOM 제12장 안전 및 보안', 'FOM 제11장 항행'",r30_content:"R30: 구 장 명칭 체계 적용 (2장 운항일반, 3장 정상운항절차 등 9개 장 구성)",r30_chapter:"제1장 총칙 (R30 1.2.2.1)",reason:"FOM 장 명칭·번호 전면 개편에 따른 참조 업데이트 — R30의 9개 장 체계에서 13개 장 체계로 재편됨에 따라 모든 참조 장 번호/명칭 일괄 수정"},
-{seq:13,chapter:"제1장 일반",section:"1.3 (구조변경)",type:"수정",orig:"1.3 운항 관련 부서 조직\n가. 안전·보안실, 종합통제실, 운항본부 등 각 본부별 조직 내 책임 및 권한을 통하여 위험을 경감시키기 위한 통제 절차를 준수 및 이행\n나. 운항관련 회사 조직 및 부문 임원·팀장의 역할 기술\n다. 주요 관리 책임자 자격 요건 (운항기술기준 9.1.15.2.2)",new:"1.3 항공기 탑재장비 및 서류\n기존 '1.3 운항관련 부서 조직' 내용 → 1.4절로 이동\n\n신규 1.3절 내용:\n1.3.1 법정 탑재서류 (운항기술기준 8.1.5)\n1.3.1.1 기타 Cockpit 내 탑재서류\n1.3.2 EFB (Electronic Flight Bag)\n1.3.2.1 정의 및 활용 / 1.3.2.2 분류 / 1.3.2.3 운영기준 / 1.3.2.4 적용 원칙 / 1.3.2.5 운항승무원 교육훈련",r30_content:"R30: 1.3절 = 운항 관련 부서 조직 (안전보안실, 종합통제실, 운항본부, 각 팀별 책임·권한). EFB 관련 내용은 본문 중간에 산재되어 있었음.",r30_chapter:"제1장 총칙 (R30 1.3)",reason:"장 구조 전면 재편 — R30의 '1.3 운항 관련 부서 조직'을 '1.4'로 이동시키고, 기존 본문에 분산되어 있던 탑재장비·서류 및 EFB 관련 내용을 '1.3'으로 통합·집약"},
-{seq:14,chapter:"제1장 일반",section:"1.2.3.5~1.2.3.15",type:"신설",orig:"(신설 — R30에서는 1.2.3절 하위 4개 항목만 존재: FSR, Operations Specifications, 표준지시, 항공일지)",new:"1.2.3.5 AFM (Airplane Flight Manual)\nAFM 은 항공기 제작사에서 발행한 비행문서로 항공기 운용절차, 제한 사항, 성능 Data 및 CDL (Configuration Deviation List) 등이 포함되어 있으며, 회사 규정과 AFM 내용이 상충될 경우 반드시 제작사로부터 \"No Technical Objection (NTO)\"이란 허가를 받아야 한다.\n\n1.2.3.6 Airway Manual (Route Guide)\nAirway Manual 은 Route Guide Manual 이라고도 하며 Jeppesen 에서 발행하는 Text, Terminal Chart, Enroute Chart 를 말한다. 에어제타는 자체 발행 A-File 과 기타 Supplement Page를 추가적으로 제공한다.\nNOTE: A-File 은 공항/운항노선 등에 대한 특별한 절차, 유의사항과 시각교재(pictorial means)가 결합된 멀티미디어형 운항정보 자료이다.\n\n1.2.3.7 CDL (Configuration Deviation List 외형변경목록)\n항공기 외형을 구성하는 각종 구성품(Fairings, Panels 등)이 탈락하거나 손상된 상태에서 항공기 운영 여부를 결정하는 기준서이다.\n\n1.2.3.8 EFB (Electronic Flight Bag)\n항공기 운용에 필요한 각종 운항 Manual 및 성능 자료들의 종이 문서를 대체하여 운항승무원이 Cockpit 내에서 관련 Manual 을 열람하거나 이·착륙 성능을 산출할 수 있도록 승인된 전자비행정보 장비이다.\n\n1.2.3.9 FCOM (Flight Crew Operating (Operations) Manual)\nFCOM 은 항공기 제작사가 발행한 기종별 항공기 운항 교범으로 제한사항, 정상절차, 비정상절차, Supplemental Procedures, 항공기 System 상세설명, Performance 내용 등이 포함되어 있다.\n\n1.2.3.10 FORI (Flight Operations Reference Information)\n운항승무원이 비행임무를 수행하는데 참고가 되는 비행정보 및 각종 양식 등을 수록하고 있는 참조 문서이다.\n\n1.2.3.11 FCTM (Flight Crew Training/Techniques Manual)\nFCTM 은 항공기 제작사가 발행, 권고하는 훈련/기술교범으로 운항승무원이 해당 기종을 운용하는데 참조가 되는 정보를 수록하고 있다. FCTM 은 회사 운항일반교범(FOM)에 우선하여 적용할 수 없다.\n\n1.2.3.12 FCTR (Flight Crew Training References)\nFCTR 은 운항승무원의 비행 임무 자격 유지를 위한 훈련 교육과정, 심사 기준에 대한 내용을 규정한 참조 문서이다.\n\n1.2.3.13 MEL (Minimum Equipment List)\nMEL 은 항공기의 부품, 장비, 계기 등에 결함이 발생했을 경우, 해당 장비없이도 안전운항이 가능한 조건과 제한사항을 명시한 최소 장비 목록이다. 운항승무원, 운항관리사 및 정비요원이 항공기 출발 허용 여부를 결정하는 기준서이다.\n\n1.2.3.14 POM (Pilot Operating Manual)\nPOM 은 항공기 운항을 위해 요구되는 Limitation, Normal Procedure, Adverse Weather Operations 등 제작사 매뉴얼을 기반으로 우리 회사가 발행한 각 기종 운항 Manual로서 회사의 운항 정책 및 정보 등이 포함되어 있다.\n\n1.2.3.15 QRH (Quick Reference Handbook)\n항공기 정상 운항 절차 확인 및 비정상적인 상황 발생 시 운항승무원이 신속하고 정확하게 대응할 수 있도록 항공기 제작사가 제정한 Manual 이다.",r30_content:"R30 1.2.3: 하위 항목 4개만 존재 (FSR, 운영기준, 표준지시, 항공일지). AFM·EFB·MEL 등 11개 교범에 대한 별도 조항 없음.",r30_chapter:"제1장 총칙 (R30 1.2.3)",reason:"관련문서 목록 구체화 및 세분화 — 기존 4개 항목에서 15개 항목으로 확장. 각 교범별 정의와 에어제타 적용 방식을 별도 항목으로 신설하여 규정의 완결성 제고"},
-{seq:15,chapter:"제1장 일반",section:"1.3.2.4~1.3.2.5",type:"신설",orig:"(신설 — R30에서는 EFB 세부 항목 구분 없음. 1.3.2.4 적용 원칙 및 1.3.2.5 운항승무원 교육 훈련 항목 부재)",new:"1.3.2.4 적용 원칙\n가. 일반 원칙 및 CRM (Cockpit Resource Management)\n1) 비행 전에 반드시 Active Data의 유효 일자를 확인하여야 한다.\n2) EFB에 대한 사용절차는 해당 기종의 교범에 명시된 절차와 EFB 운영 절차를 따른다.\n3) 비행 중 어떤 상황일지라도 한 사람은 반드시 비행기를 Control 하고 있어야 한다.\n4) 비행 주요 단계에서는 가능한 EFB에 대한 새로운 Set up 작업이 이루어지지 않도록 한다.\n5) 비행기 성능과 관련된 모든 EFB Set Up 은 독립적으로 이루어져야 한다.\n6) Terminal Chart에 대한 최종적인 확인은 각 T/O 및 L/D Briefing 시에 이루어져야 한다.\n7) 혼잡 상황 혹은 시간적 여유가 없을 때에는 PF는 Transfer/Share 기능을 적절하게 활용한다.\n나. EFB Performance Data 운영 원칙\n1) 모든 정보는 FMC와 독립적으로 Data 입력이 이루어져야 한다.\n2) 모든 정보는 좌/우측 EFB 독립적으로 각각 Data 입력이 이루어져야 한다.\n3) EFB에서 산출한 자료를 좌/우측(기장, 부기장) 확인 후 이상이 없을 경우에 Primary Data로서 FMC보다 우선 적용한다. 만약 양쪽 EFB Data 결과가 상이할 경우 상호 OPT Version을 먼저 확인한 후 다시 기본 Data를 입력하여 재 산출하여야 한다.\n다. Airport Moving MAP (AMM) 운영 원칙\n1) 지상에서 Taxi 할 경우에 외부 시각 참조물 없이 AMM만으로 Taxi 하는 것은 금지되어 있다.\n2) 반드시 외부 시각 참조물을 통한 Taxi를 실시하며, ROUTE GUIDE(Jeppesen)의 Airport Pages 정보를 우선적으로 확인하여야 하고 AMM은 Taxi 시 참조 혹은 보조 수단으로만 이용하여야 한다.\n\n1.3.2.5 운항승무원 교육 훈련\n운항승무원은 훈련 규정에서 정한 EFB 교육을 이수하여야 하며, EFB 교육을 이수한 운항승무원에 한하여 EFB 이용이 가능하다. 기타 상세한 내용은 EFB 운영절차를 참조한다.",r30_content:"R30: 1.3.2.4 적용 원칙 및 1.3.2.5 운항승무원 교육 훈련 항목 부재. EFB 내용이 본문에 통합 서술되어 있었음.",r30_chapter:"제1장 총칙 (R30 1.3.2 하위에 없던 세부 항목)",reason:"EFB 적용 원칙을 별도 항목(1.3.2.4)으로 신설 — CRM 원칙, Performance Data 운영원칙, AMM 운영원칙 세분화. EFB 교육 훈련 항목(1.3.2.5) 신설"},
-{seq:16,chapter:"제2장 운항정책",section:"2.2.10.7",type:"삭제",orig:"2.2.10.7 기내 표준/탑승자 알림 신호\n[내용이 SUPPLEMENT SP 2.1로 이전]",new:"(삭제 → SUPPLEMENT SP 2.1로 이전)",r30_content:"R30 제2장 운항일반 2.2.10.7에 수록. 화물기임에도 탑승자 알림 신호 관련 조항이 본문에 포함되어 있었음.",r30_chapter:"제2장 운항일반 (R30 2.2.10.7) → SP 2.1로 이전",reason:"화물기 운항 특성 반영 — 본문에서 삭제하고 SUPPLEMENT SP 2.1로 이전. 화물전용 항공사 특성에 맞게 탑승자 알림 신호를 참조 문서 형태로 분리"},
-{seq:17,chapter:"제2장 운항정책",section:"2.1.1.3",type:"신설",orig:"(기존 없음 — R30 경영이념 하위에 인재상 항목 없음)",new:"2.1.1.3 인재상\n에어제타는 다음의 4대 핵심 역량을 통해 항공 산업의 미래를 선도하는 인재를 지향한다.\n\n가. 주도적 변화\n변화 속에서 기회를 만들기 위해 기존 방식을 개선하고 도전적으로 새로운 흐름을 창출하는 역량\n\n나. 전문성과 실행력\n깊이 있는 전문성과 책임감을 바탕으로 최고의 결과를 만들어 신뢰와 가치를 증명하는 역량\n\n다. 적극적 소통\n다양한 이해관계자와 명확하고 효과적으로 소통하며 협력적 관계를 통해 시너지를 창출하는 역량\n\n라. 배려와 존중\n동료와 고객을 존중하며 신뢰 기반의 긍정적 관계를 형성해 함께 성장하는 조직문화를 이끄는 역량",r30_content:"R30: 경영이념 및 기업철학 하위 인재상 항목 없음",r30_chapter:"제2장 운항일반 (R30에 없던 신설 항목)",reason:"인재상 조항 신설 — 4대 핵심 역량(주도적 변화·전문성과 실행력·적극적 소통·배려와 존중) 명시"},
-{seq:18,chapter:"제2장 운항정책",section:"2.1.1 경영이념",type:"수정",orig:"경영이념: '최고의 안전과 화물운송 서비스를 통한 고객만족'\n기업철학: '창의와 성실, 윤리적 경영을 통하여 항공산업 발전에 기여하고 국가에 공헌'\n(세부 기술 없음)",new:"경영이념: '최고의 안전운항으로 화물운송 서비스 글로벌 고객만족 실현'\n가. 안전 우선주의 — 모든 운항 결정의 최우선 순위를 '안전(Safety First)'\n나. 고객 가치 극대화 — 신속, 정확, 안전한 화물운송 서비스\n다. 글로벌 네트워크 최적화\n기업철학: '창의와 성실 윤리적 경영을 통하여 항공 물류 산업 발전에 기여하고 국가 이익에 공헌'\n가. 창의와 혁신 / 나. 성실과 신뢰 / 다. 국가적 공헌",r30_content:"R30 2장: 경영이념 한 줄 + 기업철학 한 줄로만 구성. 세부 항목 없음.",r30_chapter:"제2장 운항일반 (R30 2.1.1)",reason:"경영이념 문구 개정 ('항공산업' → '항공 물류 산업') 및 경영이념·기업철학 각각 세부 하위 항목(가/나/다) 추가 기술"},
-{seq:19,chapter:"제2장 운항정책",section:"2.2.10.1~2.2.10.6",type:"수정",orig:"2.2.10.1 일반 / 2.2.10.2 이륙 전 / 2.2.10.3 착륙 전 / 2.2.10.4 Turbulence 통보 / 2.2.10.5 Level of Turbulence & Procedures / 2.2.10.6 Passenger Sign 운용 / 2.2.10.7 기내 표준/탑승자 알림 신호",new:"2.2.10.1 이륙 전 / 2.2.10.2 착륙 전 / 2.2.10.3 Turbulence 통보 / 2.2.10.4 Level of Turbulence & Procedures / 2.2.10.5 No Smoking and Seat Belt Sign 운용 / 2.2.10.6 조종석과 탑승자 간의 통화\n※ 2.2.10.7 삭제 (→ SP 2.1로 이전)\n※ 항목 명칭 변경: 'Passenger Sign 운용' → 'No Smoking and Seat Belt Sign 운용'",r30_content:"R30: 2.2.10절 하위 7개 항목 (일반/이륙전/착륙전/터뷸런스/Level/Passenger Sign/기내표준신호)",r30_chapter:"제2장 운항일반 (R30 2.2.10.x)",reason:"화물기 특성 반영 하위 항목 재편 — '일반(2.2.10.1)' 삭제로 1개 번호씩 앞당김. '탑승자 알림 신호' → SP 이전. 'Passenger Sign' → 'No Smoking and Seat Belt Sign'으로 명확화. 새 2.2.10.6: 조종석과 탑승자 간의 통화 신설"},
-{seq:20,chapter:"제2장 운항정책",section:"2.4 (신설절)",type:"신설",orig:"(신설 — R30 제2장에 2.4절 없음. R30에서는 탑재장비 관련 내용이 '2.4 공항정보' 등에 분산 수록)",new:"2.4 항공기 기타 탑재장비\n\n2.4.1 기압저하 경보장치\n여압장치가 있는 비행기로서 기내의 대기압이 376 hPa 미만 (25,000ft/7,600m 초과) 비행고도로 비행하려는 비행기에는 기내의 압력이 떨어질 때 운항승무원에게 이를 경고할 수 있는 기압저하경보 장치 1기를 장착하여야 한다.\n\n2.4.2 호흡보호장비(PBE)\n가. 회사의 모든 비행기는 다음에서 정한 장비를 구비하여야 한다.\n1) 운항승무원이 조종실에서 근무하는 동안 각 운항승무원의 눈, 코, 입을 보호할 수 있고 최소한 15분 이상의 산소를 공급할 수 있는 호흡 보호장비 또는 산소마스크\n나. 운항승무원이 사용할 호흡보호장비는 조종실내의 편리한 곳에 비치하여 운항승무원이 근무위치에서 즉시 사용할 수 있도록 하여야 한다.\n다. 손쉽게 사용할 수 있는 휴대용 호흡보호장비는 휴대용 소화기와 같이 또는 인접한 곳에 있어야 한다.\n라. 호흡보호장비 사용 시 통신에 지장을 주어서는 아니 된다.\n마. 운항승무원은 매 비행 전 호흡보호장비의 이상 유무를 확인하여야 한다.\n\n2.4.3 FDR/CVR (비행기록장치) (운항기술기준 7.1.17.1 / 8.1.8.17)\n가. 기장은 다음 1), 2)에서 정한 기간 동안 FDR/CVR 이 계속적으로 작동되는지 확인하고 유지한다. 다만, MEL에서 정한 요건을 충족하는 경우에는 예외로 한다.\n1) FDR: 비행기가 이륙활주를 시작한 시점부터 착륙활주를 종료한 시점까지\n2) CVR: 출발 전 Checklist 절차를 시작한 시점부터 비행종료 후 모든 Engine을 정지하고 조종실을 떠나기 위한 Engine 정지 등\n\n2.4.4 착륙장치 음성 경고장치\n착륙장치가 장착된 비행기는 지속적으로 작동하는 착륙장치 음성경고 장치 (Landing Gear Aural Warning Device)를 갖추어야 한다.\n\n2.4.5 고도 경보장치 (Altitude Alerting System)\n다음 성능의 고도경보장치를 장착한 비행기를 운항한다.\n가. 상승 또는 강하 시에 사전에 설정한 고도에 접근 시의 경보\n나. 사전 설정고도에서 위 또는 아래로 이탈 시 최소한 음성 신호 경보\n\n2.4.6 Weather Radar\n비행 중 뇌우 또는 잠재적인 위험한 기상조건을 탐지할 수 있는 기상 레이더 또는 악기상 탐지장비를 장착하여야 한다.\n가. 지상에서 기상레이더 부작동 시 해당 MEL에 따른다.\n나. 야간 및 IMC에서 운항할 경우 반드시 1대 이상의 Weather Radar 가 작동되어야 한다. 만약 모든 Weather Radar 가 부작동 된다면 기장은 가용방법을 이용하여 가장 안전한 비행경로(VMC 유지)로 비행할 수 있도록 최선의 노력을 다해야 하며, Return 또는 Diversion을 고려하여야 한다.\n\n2.4.7 기압고도 보고 Transponder\nPressure-Altitude Reporting Transponder 가 장착되지 않은 비행기를 운항하여서는 안 된다.\n\n2.4.8 저고도 돌풍경보시스템 (Low-Altitude Windshear System)\nTakeoff 또는 Approach/Landing 중 저고도 돌풍경보시스템을 장착하여 운항하여야 한다. 저고도 돌풍경보시스템은 Takeoff 또는 Approach/Landing 중에 운항승무원에게 돌풍조우지역 및 진입감지를 계기 또는 음성으로 경고를 주고 가능한 경우 비행유도지시를 제공하여야 한다.\n\n2.4.9 전방 돌풍경보시스템 (Forward-Looking Wind Shear Warning System)\n돌풍경고장치는 운항승무원에게 비행기 전방의 돌풍을 시각 및 청각적으로 경고하고, 필요한 경우 실패접근(missed approach), 복행(Go-Around) 및 회피기동(Escape Maneuver)을 할 수 있는 정보를 제공하는 것이어야 하며, 자동착륙 중 전방 돌풍으로 인하여 자동착륙장치가 운용한계에 도달하고 있는 경우 운항승무원에게 이를 알릴 수 있는 기능을 가진 것이어야 한다.\n\n2.4.10 지상접근경고장치 (GPWS) (항공안전법 시행규칙 제109조)\n2.4.10.1 요구사항\n가. 비행기가 지표에 근접하여 잠재적인 위험상태에 있을 경우 적시에 명확한 경고를 운항승무원에게 자동으로 제공할 수 있는 지상접근 경고장치 1기 이상 장착하여야 한다.\n나. 지상접근경고장치는 비행기가 지상의 지형지물에 접근하는 경우 조종실 화면상에 지역 지형지물을 표시하여 운항승무원에게 사전 예방조치를 할 수 있도록 경고해 주는 기능을 가진 구조이어야 하며 항공안전법 시행규칙에서 규정한 성능을 갖추어야 한다.\n다. 강하율, 지상접근, 이륙 또는 복행 후 고도손실, 부정확한 착륙 비행형태, 활공각 이하로의 이탈 등에 대하여 시각 및 청각신호로 적시에 분명한 경고를 자동으로 제공하여야 한다.\n\n2.4.10.2 GPWS 운영\n가. 이륙부터 착륙할 때까지 GPWS 는 반드시 On 되어야 한다.\n나. GPWS Circuit Breaker 또는 관련 Switch 를 Pull Out 하여 GPWS 를 Deactivated 시켜서는 안 된다. (다만, 특별히 인가된 절차가 있을 시 예외로 한다.)\n다. 적절한 지형 안전을 보장하기 위한 비행계획수립의 책임은 기장에게 있다.\n\n2.4.11 ACAS (TCAS) (운항기술기준 7.1.19, 별표 7.1.19)\n가. 비행기에는 해당 운항 공역에 요구되는 최신 Software Version 의 공중충돌경고장치 (ACAS Ⅱ / TCAS)를 장착하여야 한다.\n나. ACAS (TCAS)는 운항승무원에게 타 비행기의 위치 및 접근율 등이 계기상에 나타나야 하며, 타 항공기와 근접비행의 위험한 상황을 피할 수 있는 지시계기 및 청각경고가 제공되어야 한다.\n다. ACAS (TCAS) 지시는 교통을 방해하는 물체의 시각적 포착과 조치방법에 대한 모색 및 상황인식 증진에 도움이 되어야 한다.\n\n2.4.12 비상, 구조 및 구명 장비 등의 탑재 및 확인\n가. 승무원은 비행기 출발 전 조종실 및 탑승자 구역에 탑재된 비상·구조·구명 장비 등의 탑재 및 상태를 확인하여야 한다.\n나. 회사는 비상·구조·구명 장비 등을 항시 사용가능 상태로 유지 관리하여야 한다.\n\n2.4.12.1 비상 장비 (Emergency Equipment)\n가. 비상탈출장비 (Emergency Exit Equipment)\n나. 휴대용 소화기 (Portable Fire Extinguishers)\n모든 비행기에는 탑승자 구역 및 화물실에서 쉽게 사용할 수 있는 휴대용 소화기를 비치하여야 한다.\n1) 탑승자 구역에서 사용하기 위한 소화기는 유독성 가스에 의한 위험을 최소화할 수 있는 제품이어야 한다.\n2) E급 화물실에는 최소 1개 이상의 휴대용 소화기를 설치하여야 한다.\n3) 조종실내에는 최소한 1개 이상의 휴대용 소화기가 설치되어 있어야 한다.\n\n2.4.12.2 구조 장비 (Rescue Equipment)\n가. 시각신호장비 (Visual Signaling Devices)\n1) 요격 및 피 요격 비행기가 사용하는 시각신호장비\n2) 해상 비행에 필요한 각 구명보트에 최소한 1개의 불꽃조난 신호장비\n나. 비상위치지시용 무선표지설비 (ELT) (운항기술기준 7.1.14.4)\n모든 비행기는 항공안전법 시행규칙 제107조에 따라 ELT (Emergency Locator Transmitter)를 장착하여야 한다.\n\n2.4.12.3 구명 장비 (Survival Equipment)\n가. 생존장비 (Survival Kits)\n나. 개인 부양장비 (Individual Flotation Devices)\n1) 구명동의 또는 이와 동등한 성능을 갖춘 개인용 부양장비를 탑승자 1명당 1개를 착석위치에서 손을 뻗어 쉽게 잡을 수 있게 구비하여야 한다.\n가) 착륙에 적합한 해안으로부터 93km (50NM) 이상의 해상 비행 또는 이착륙경로가 수상인 경우: 구명동의 탑승자 1인당 1개\n나) 비상착륙에 적합한 육지로부터 120분 또는 740km (400NM) 이상의 해상 비행: 구명동의 탑승자 1인당 1개\n\n2.4.12.4 구급, 감염예방 및 비상의료용구\n가. 모든 비행기에는 항공안전법 시행규칙 제110조에서 정한 바에 따라 구급의료용품 (First-aid Kit), 감염예방의료용구 (Universal Precaution Kit) 및 비상의료용구 (Emergency Medical Kit)를 탑재하여야 한다. 다만, 운항기술기준 7.1.14.13에 의거하여, 화물기의 경우 비상의료용구 탑재는 제외한다.\n나. 세부 사항은 본 FOM 9.4.1.4 \"구급, 감염예방 의료용구에 포함될 장비 및 약품\"에 따른다.\n\n2.4.12.5 탑재하는 비상장비 및 구명장비에 관한 기록\n가. 회사는 구조조정센터와의 신속한 통신이 가능하도록 긴급통신 체제를 유지하여야 하며, 비행기에 탑재하는 비상장비 및 구명 장비의 정보를 포함한 일람표를 만들어 관리해야 한다.\n나. 탑재 일람표에 포함되어야 할 정보: 구명보트 및 불꽃 신호장비의 수량·색상·형식, 비상의료구호품 및 수상 구호품, 휴대용 ELT의 종류 및 주파수 등\n다. 정비관리업무 종사자는 상기 장비에 대한 최신 장비목록을 운항관리사에게 통보하여야 한다.\n라. 세부 업무절차는 'OCB958 초동조치센터 위기대응절차'를 따른다.\n\n2.4.12.6 기타 조종석 (Cockpit) 내 탑재하여야 할 비상용구\n가. 기타 조종석 내에는 휴대용 소화기, 손전등, 손도끼 등이 탑재되어야 한다.\n나. 운항승무원은 비행기 출발 전 비상용구의 탑재 위치 및 상태를 확인하여야 한다.\n\n2.4.13 국기 / 특정표식의 게양\n지상에서 비행기에 국기 또는 특정표식을 게양 시 다음 절차에 의한다.\n가. 하나의 국기(태극기) 또는 특정표식만 게양하는 경우는 조종실 양쪽 외측에 게양한다.\n나. 태극기와 다른 나라의 국기 또는 2개의 특정 표식을 함께 게양할 경우:\n1) 기장 쪽 외측 (Left Side of Airplane): 해당국의 국기 또는 특정 표식\n2) 부기장 쪽 외측 (Right Side of Airplane): 태극기",r30_content:"R30: 탑재 의무 장비 관련 내용이 2장 운항일반 전반에 분산 수록. 별도 절(2.4) 없음.",r30_chapter:"제2장 운항일반 (R30 2.4 공항정보 등에서 재편)",reason:"탑재 의무 장비 관련 조항을 2.4절로 일괄 집약 신설 — 항공안전법 및 운항기술기준에서 요구하는 13개 탑재 의무 장비의 요건·운영 절차를 체계적으로 명시"},
-{seq:21,chapter:"제3장 조종사",section:"3.1.13.1~3.1.13.3",type:"수정",orig:"3.1.13.1 최근 비행경험\n3.1.13.2 최근 비행경험 재 취득\n3.1.13.3 계기비행 자격유지",new:"3.1.13.1 최근 비행경험[운항기술기준8.2.2]\n3.1.13.2 최근 비행경험 재 취득[운항기술기준 8.2.4]\n3.1.13.3 계기비행 자격유지[운항기술기준 8.2.3]",r30_content:"R30 제3장: 항목명에 운항기술기준 조항 번호 명시 없음",r30_chapter:"제3장 정상운항절차 (R30 3.1.13.x)",reason:"항목명에 운항기술기준 조항 번호 명시 추가 — 규정 근거 추적성 향상"},
-{seq:22,chapter:"제3장 조종사",section:"3.1.18.7",type:"수정",orig:"3.1.18.7 회사 ID Card 및 승무원 등록증",new:"3.1.18.7 회사 ID Card 및 운항승무원 등록증",r30_content:"R30: '승무원 등록증'으로 표기",r30_chapter:"제3장 (R30 3.1.18.7)",reason:"항목명 명확화 — '승무원' → '운항승무원'으로 용어 통일 (객실승무원 등과 구별)"},
-{seq:23,chapter:"제3장 조종사",section:"3.1.20",type:"수정",orig:"3.1.20 승무원의 근무 복장",new:"3.1.20 운항승무원의 근무 복장",r30_content:"R30: '승무원의 근무 복장'으로 표기",r30_chapter:"제3장 (R30 3.1.20)",reason:"항목명 명확화 — '승무원' → '운항승무원'으로 용어 통일"},
-{seq:24,chapter:"제3장 조종사",section:"3.1.6",type:"수정",orig:"3.1.6 교관운항승무원",new:"3.1.6 교관 운항승무원",r30_content:"R30: '교관운항승무원' (붙임)",r30_chapter:"제3장 정상운항절차 (R30 3.1.6)",reason:"항목명 띄어쓰기 수정 ('교관운항승무원' → '교관 운항승무원')"},
-{seq:25,chapter:"제4장 기상",section:"4.6.3",type:"수정",orig:"4.6.3 PIREP (Pilot Reports)\n[Weather Minima 관련 본문 내용 포함 — 내용 검토 결과 R30 대비 실질 변경사항 경미]",new:"4.6.3 PIREP (Pilot Reports)\n[Weather Minima 관련 본문 내용 동일 — 페이지 번호만 변경 (4-1 유지)]",r30_content:"R30 제4장 특수운항절차 4.6.3: RNAV 1 및 RNAV 2 절차 내용. 개정판과 섹션 구조가 다름 (R30은 특수운항절차 편에 수록).",r30_chapter:"제4장 특수운항절차 (R30 4.6.3) → 제4장 기상으로 장 편제 변경",reason:"R30 제4장 특수운항절차에서 개정판 제4장 기상으로 장 편제 변경에 따른 내용 이전. 실질적 내용 변경은 미미하며 페이지 번호 및 장 구조에 따른 참조 조정"},
-// SUPPLEMENT entries
-{seq:26,chapter:"제2장 운항정책",section:"SP 2.1",type:"보충",orig:"[R30 본문 2.2.10.7 수록 내용]\n기내 표준/탑승자 알림 신호 표 (7개 신호)\n본문에 직접 수록되어 있었음",new:"SP 2.1 기내 표준/탑승자 알림 신호 [FOM 2.2.10.2, 2.2.10.6]\n\n구분 | 기내 표준/탑승자 알림 신호 | 비 고\nInterphone 신호(장착 항공기) | 1회 Chime | 탑승자와 통화\n항공기 Door Close 전 조종실 출입 | 조종실 문을 3회 Knock | Door Unlocked 후 출입 가능\n항공기 Door Close 후 조종실 출입 | Interphone 사전 연락 후 3회 Knock | Door Unlocked 후 출입 가능\n이륙 신호 | Seat Belt Sign 3회 | 이륙 전 신호\n상승 중 10,000ft 통과 | Seat Belt Sign \"Off (Auto)\" 또는 기장 판단 | Sterile Cockpit 해제, Seat Belt 풀고 이동가능\n착륙준비 통보 (강하 중 10,000ft 통과) | Seat Belt Sign 3회 | 객실 내 착륙준비 완료 및 탑승자 전원 착석\nL/D Gear Down 및 착륙 신호 | 삭제 | —\nModerate/Severe Turbulence 신호 | Seat Belt Sign 2회 Chime 후 \"On\" | FOM 2.2.11.4 \"Turbulence 통보\" 절차 참조\n비상신호 | Seat Belt Sign 4회 이상 | —\n비상탈출 신호 | 삭제 | Evacuation PA 수행\n\nNote) 1. 비행 전 또는 비행 중이라도 안전이 확보된 상태에서 기장은 해당 비행의 특수성 때문에 시기를 변경할 필요가 있다고 생각되면 변경할 수도 있다.\n2. Seat Belt Sign 스위치 위치에 따라 정해진 횟수를 초과하여 Chimes이 울릴 수 있으며 필요 시 확인한다.",r30_content:"R30 제2장 운항일반 2.2.10.7에 '기내 표준/탑승자 알림 신호' 본문 수록. 개정판에서 본문에서 삭제하고 SUPPLEMENT로 이전.",r30_chapter:"제2장 운항일반 (R30 본문 2.2.10.7) → SUPPLEMENT SP 2.1로 이전",reason:"본문 2.2.10.7 「기내 표준/탑승자 알림 신호」를 SUPPLEMENT SP 2.1로 이전 — 화물기 운항 특성에 맞게 본문에서 분리하여 참조 문서로 편제. 내용은 기존과 동일하나 'L/D Gear Down 신호' 및 '비상탈출 신호' 항목에 '삭제' 표시 추가"},
-{seq:27,chapter:"제3장 조종사",section:"SP 3.1",type:"보충",orig:"(R30에 해당 SUPPLEMENT 항목 없음 — 특수공항 관련 내용이 본문에 서술적으로 포함)",new:"SP 3.1 국내/외 특수공항 목록 (운항기술기준 별표 8.4.8.33) [FOM 3.1.14.3]\n\n[국내]\n김해 (RKPK) — 공항 북쪽, 동쪽 산악지형\n포항 (RKTH) — 공항인근 산악지형\n원주 (RKNW) — 공항인근 산악지형, 정밀접근시설 미흡\n제주 (RKPC) — 이착륙 시 주의 요구(잦은 급변풍)\n양양 (RKNY) — 이착륙 시 주의 요구(잦은 급변풍)\n\n[국외]\n아틀란타 (KATL) — 이착륙 절차 복잡\n쥬리히 (LSZH) — Engine 부 작동 특별절차, 주위 산악지형\n도야마 (RJNT) — 공항동쪽 산악지형\n후쿠오카 (RJFF) — 공항남쪽 인근 산악지형\n샌프란시스코 (KSFO) — 특정절차(출발, 도착), 공항인근 산악지형\n울란바토르 (ZMUB) — 한쪽 활주로 끝 산악지형\n카투만두 (VNKT) — 공항인근 고지대 및 산악지형\n알마티 (UAAA) — 공항인근 산악지형\n홍콩 (VHHH) — 공항인근 산악지형\n멕시코시티 (MMMX) — 공항인근 산악지형, 높은 해발고도\n(기타 11개 공항 추가 포함)\n\n총 국내 5개 + 국외 27개 = 32개 특수공항 지정",r30_content:"R30: 해당 SUPPLEMENT 항목 없음. 특수공항 내용은 본문 3.1.14.3에 서술적으로 포함.",r30_chapter:"R30에 없던 신설 항목",reason:"국내/외 특수공항 목록을 SUPPLEMENT SP 3.1로 신설 — 총 32개 공항(국내 5, 국외 27)을 표 형식으로 체계화. 기존 본문 서술 방식에서 독립적 참조 문서 형태로 구조화"},
-{seq:28,chapter:"제3장 조종사",section:"SP 3.2",type:"보충",orig:"(R30에 해당 SUPPLEMENT 항목 없음)",new:"SP 3.2 항공기별 기내 휴식시설 등급 인가 현황 (운영기준 A117) [FOM 3.1.21.2]\n\nB747-400F:\nHL7423 / HL7645 / HL7646 / HL7417 / HL7419\nHL7420 / HL7421 / HL7436 / HL7616 / HL7620\n→ Bunk 2개, 1등급 인가\n\nB767-300F:\nHL7507 → 기내 휴식시설 해당없음 (NA)\n\nB737-800SF:\nHL8338 / HL8319 / HL8503 / HL8338 (32361)\n→ 기내 휴식시설 해당없음 (NA)\n\n※ 1등급 기준: 수평으로 누울 수 있는 구조의 침대 (Bunk)\n※ 인가 일자: 2025.07.30~2025.07.31",r30_content:"R30: 해당 SUPPLEMENT 항목 없음",r30_chapter:"R30에 없던 신설 항목",reason:"항공기별 기내 휴식시설 등급 인가 현황을 SUPPLEMENT SP 3.2로 신설 — 운영기준 A117에 근거한 기종·기체별 인가 현황을 표로 구조화. 14개 기체의 인가 등급 및 설치 현황 명시"}
-]};
-
-// Mark supplement type
-D.changes.forEach(c=>{if(c.section.startsWith('SP'))c.type='보충'});
-
-// Summary re-count
-const SUM={};
-D.changes.forEach(c=>{
-  SUM[c.chapter]=SUM[c.chapter]||{신설:0,삭제:0,수정:0,보충:0};
-  SUM[c.chapter][c.type]=(SUM[c.chapter][c.type]||0)+1;
-});
-
-// ── Diff engine ─────────────────────────────────────────────────────────────
-function tokenize(t){return t.split(/(\s+|[.,·\-:;()[\]「」【】\n])/u).filter(x=>x)}
-function esc(s){
-  if(typeof s!=='string')return s;
-  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-}
-function buildDiff(a,b){
-  const at=tokenize(a).slice(0,300),bt=tokenize(b).slice(0,300);
-  const M=at.length,N=bt.length;
-  const dp=Array.from({length:M+1},()=>new Int16Array(N+1));
-  for(let i=1;i<=M;i++)for(let j=1;j<=N;j++)
-    dp[i][j]=at[i-1]===bt[j-1]?dp[i-1][j-1]+1:Math.max(dp[i-1][j],dp[i][j-1]);
-  const ops=[];let i=M,j=N;
-  while(i>0||j>0){
-    if(i>0&&j>0&&at[i-1]===bt[j-1]){ops.push({op:'eq',val:at[i-1]});i--;j--;}
-    else if(j>0&&(i===0||dp[i][j-1]>=dp[i-1][j])){ops.push({op:'ins',val:bt[j-1]});j--;}
-    else{ops.push({op:'del',val:at[i-1]});i--;}
-  }
-  ops.reverse();
-  const mg=[];for(const o of ops){if(mg.length&&mg[mg.length-1].op===o.op)mg[mg.length-1].val+=o.val;else mg.push({op:o.op,val:o.val});}
-  let oh='',nh='';
-  for(const{op,val}of mg){
-    const v=esc(val);
-    if(op==='eq'){oh+=v;nh+=v;}
-    else if(op==='del')oh+=`<span class="dd">${v}</span>`;
-    else nh+=`<span class="di">${v}</span>`;
-  }
-  return{oh,nh};
-}
-
-const LEGEND=`<div class="dlegend">
-  <span><span class="dswatch" style="background:#fdecea;border:1px solid #f5b7b1"></span><span class="dd" style="font-size:13px">삭제된 내용 (붉은색 취소선)</span></span>
-  <span><span class="dswatch" style="background:#e8f0fb;border:1px solid #aac4e8"></span><span class="di" style="font-size:13px">추가/변경된 내용 (파란색 밑줄)</span></span>
-</div>`;
-
-// ── Supplement renderer: pipe-delimited → HTML table ────────────────────
-function renderSupplementHTML(text) {
-  const lines = text.split('\n');
-  let html = '';
-  let i = 0;
-
-  while (i < lines.length) {
-    const line = lines[i].trim();
-
-    // Detect pipe-table block: line contains at least two | chars
-    if (line.includes('|') && line.split('|').length >= 3) {
-      // Collect all contiguous pipe-lines as one table block
-      const tableLines = [];
-      while (i < lines.length && lines[i].includes('|')) {
-        tableLines.push(lines[i]);
-        i++;
-      }
-      // Parse: first row = header
-      const parseRow = (row) => {
-        const parts = row.split('|');
-        // Strip leading/trailing empty from | at start and end of row
-        const start = parts[0].trim() === '' ? 1 : 0;
-        const end = parts[parts.length - 1].trim() === '' ? parts.length - 1 : parts.length;
-        return parts.slice(start, end).map(c => c.trim());
-      };
-      // Filter out separator rows (e.g. |---|---|)
-      const dataRows = tableLines.filter(r => !/^\s*\|?[\s\-|]+\|?\s*$/.test(r));
-      if (dataRows.length === 0) continue;
-
-      const header = parseRow(dataRows[0]);
-      const body = dataRows.slice(1);
-
-      html += `<table class="sp-table">`;
-      html += `<thead><tr>`;
-      header.forEach(h => {
-        if (h) html += `<th>${esc(h)}</th>`;
-      });
-      html += `</tr></thead>`;
-      html += `<tbody>`;
-      body.forEach(row => {
-        const cells = parseRow(row);
-        if (cells.length === 0 || cells.every(c => c === '')) return;
-        html += `<tr>`;
-        cells.forEach(cell => {
-          const isDel = cell === '삭제';
-          html += `<td class="${isDel ? 'del-item' : ''}">${isDel ? '삭제' : esc(cell)}</td>`;
-        });
-        html += `</tr>`;
-      });
-      html += `</tbody></table>`;
-      continue;
-    }
-
-    // Note / 비고 lines
-    if (/^Note\)|^비고\)|^※/.test(line)) {
-      // Collect all contiguous note lines
-      const noteLines = [];
-      while (i < lines.length && lines[i].trim() !== '' &&
-             !/^\[/.test(lines[i].trim()) &&
-             !lines[i].includes('|')) {
-        noteLines.push(lines[i].trim());
-        i++;
-      }
-      html += `<div class="sp-note"><strong>📝 </strong>${noteLines.map(l => esc(l)).join('\n')}</div>`;
-      continue;
-    }
-
-    // Section headers: lines starting with [국내], [국외], SP title line, etc.
-    if (/^\[.+\]$/.test(line) || /^SP \d+\.\d+/.test(line) || /^B\d{3}/.test(line)) {
-      html += `<div class="sp-section-title">${esc(line)}</div>`;
-      i++;
-      continue;
-    }
-
-    // Bullet / list items with →
-    if (line.includes('→') || /^[A-Z]{2}\d{4}/.test(line) || /^[가-힣]{2,}\s*\(/.test(line)) {
-      html += `<div style="font-size:var(--fs-sm);padding:4px 0 4px 10px;border-left:3px solid #d0b8f0;margin-bottom:4px;color:#333">${esc(line)}</div>`;
-      i++;
-      continue;
-    }
-
-    // Empty lines
-    if (line === '') { i++; continue; }
-
-    // Default: plain text line
-    html += `<div style="font-size:var(--fs-sm);line-height:1.75;padding:2px 0">${esc(line)}</div>`;
-    i++;
-  }
-  return html || `<div class="dtext">${esc(text)}</div>`;
-}
-
-// ── State ─────────────────────────────────────────────────────────────────
-let filtered=[...D.changes],fch='전체',ftp='전체',fq='',page=1;
-const PS=12;
-
-// ── Summary cards ─────────────────────────────────────────────────────────
-function renderSummary(){
-  const bar=document.getElementById('summaryBar');
-  let totalS=0,totalD=0,totalM=0,totalSP=0;
-  Object.values(SUM).forEach(v=>{totalS+=v.신설||0;totalD+=v.삭제||0;totalM+=v.수정||0;totalSP+=v.보충||0;});
-  const total=totalS+totalD+totalM+totalSP;
-  const cards=[
-    {lbl:'전체 변경사항',val:total,bkdn:`<span class="b신설">신설 ${totalS}</span><span class="b삭제">삭제 ${totalD}</span><span class="b수정">수정 ${totalM}</span><span class="b보충">보충 ${totalSP}</span>`,ch:null},
-    ...Object.entries(SUM).map(([ch,v])=>({lbl:ch,val:Object.values(v).reduce((a,b)=>a+b,0),bkdn:`<span class="b신설">신설 ${v.신설||0}</span><span class="b삭제">삭제 ${v.삭제||0}</span><span class="b수정">수정 ${v.수정||0}</span><span class="b보충">SP ${v.보충||0}</span>`,ch}))
-  ];
-  bar.innerHTML=cards.map(c=>`<div class="card${c.ch===fch||(!c.ch&&fch==='전체')?' active':''}" onclick="${c.ch?`filterChapter('${c.ch}')`:"filterChapter('전체')"}">`+
-    `<div class="lbl">${c.lbl}</div><div class="val">${c.val}</div><div class="bkdn">${c.bkdn}</div></div>`).join('');
-}
-
-// ── Filter ───────────────────────────────────────────────────────────────
-function filterChapter(ch){fch=ch;page=1;applyFilters();renderSummary();syncBtns();}
-function filterType(t){ftp=t;page=1;applyFilters();syncBtns();}
-function syncBtns(){
-  document.querySelectorAll('[data-fc]').forEach(b=>{b.className='fbtn'+(b.dataset.fc===fch?' a':'')});
-  document.querySelectorAll('[data-ft]').forEach(b=>{
-    const t=b.dataset.ft;
-    b.className='fbtn'+(t===ftp?` a${t!=='전체'?'-'+t:''}`:'');
-  });
-}
-function applyFilters(){
-  const q=fq.toLowerCase();
-  filtered=D.changes.filter(c=>{
-    if(fch!=='전체'&&c.chapter!==fch)return false;
-    if(ftp!=='전체'&&c.type!==ftp)return false;
-    if(q&&!`${c.section} ${c.chapter} ${c.type} ${c.orig} ${c.new} ${c.reason}`.toLowerCase().includes(q))return false;
-    return true;
-  });
-  renderTable();renderPg();
-}
-
-// ── Table ───────────────────────────────────────────────────────────────
-function renderTable(){
-  const tb=document.getElementById('tb');
-  const start=(page-1)*PS;
-  const pd=filtered.slice(start,start+PS);
-  document.getElementById('rc').textContent=`총 ${filtered.length}건 표시 중 (전체 ${D.changes.length}건)`;
-  if(!pd.length){tb.innerHTML=`<tr><td colspan="8"><div class="empty"><div class="icon">🔍</div><p>검색 결과가 없습니다.</p></div></td></tr>`;return;}
-  tb.innerHTML=pd.map((c,i)=>{
-    const gSeq=start+i+1;
-    const shortO=c.orig.length>55?c.orig.substring(0,55)+'…':c.orig;
-    const shortN=c.new.length>55?c.new.substring(0,55)+'…':c.new;
-    const isSP=c.section.startsWith('SP');
-    // Detail
-    let oH,nH,legH='';
-    if(c.type==='삭제'){
-      oH=`<div class="dtext"><span class="dd">${esc(c.orig)}</span></div>`;
-      nH=`<div class="dtext" style="color:#999;font-style:italic">(삭제됨)</div>`;
-    } else if(c.type==='신설'){
-      oH=`<div class="dtext" style="color:#999;font-style:italic">(신설 항목)</div>`;
-      nH=`<div class="dtext"><span class="di">${esc(c.new)}</span></div>`;
-    } else if(c.type==='보충'){
-      // orig: show as styled box (R30 기존 내용)
-      oH=`<div class="sp-orig-box"><div class="sp-orig-label">R30 기존 수록 위치 / 내용</div>${esc(c.orig)}</div>`;
-      // new: parse and render pipe tables as HTML
-      nH=`<div style="padding:0">${renderSupplementHTML(c.new)}</div>`;
-    } else {
-      const{oh,nh}=buildDiff(c.orig,c.new);
-      oH=`<div class="dtext">${oh}</div>`;nH=`<div class="dtext">${nh}</div>`;legH=LEGEND;
-    }
-    // R30 section
-    let r30H='';
-    if(c.r30_chapter||c.r30_content){
-      const content=c.r30_content||'';
-      const shortC=content.length>180?content.substring(0,180)+'…':content;
-      r30H=`<div class="dr30">
-        <span class="r30-icon">📌</span>
-        <div class="r30-body">
-          <div class="r30-title">FOM R30 대비 출처 / 이동 위치</div>
-          ${c.r30_chapter?`<span class="r30-chap">📂 ${esc(c.r30_chapter)}</span>`:''}<br>
-          ${content?`<div class="r30-content" id="r30c-${c.seq}" data-full="${esc(content)}">${esc(shortC)}</div>
-          ${content.length>180?`<button class="r30-toggle" onclick="toggleR30(${c.seq},this)">더 보기 ▼</button>`:''}`:''}
-        </div>
-      </div>`;
-    }
-    return `
-    <tr id="row-${c.seq}"${isSP?' class="supp-row"':''}>
-      <td class="seq">${gSeq}</td>
-      <td class="sec">${esc(c.section)}</td>
-      <td><span class="tbadge ${c.type}">${c.type}</span></td>
-      <td style="font-size:var(--fs-xs)">${esc(c.chapter)}</td>
-      <td class="cont" onclick="toggleDet(${c.seq})" title="${esc(c.orig)}">${c.type==='신설'?'<em style="color:#aaa">—</em>':esc(shortO)}</td>
-      <td class="cont" onclick="toggleDet(${c.seq})" title="${esc(c.new)}">${c.type==='삭제'?'<em style="color:#aaa">—</em>':esc(shortN)}</td>
-      <td class="rc">${esc(c.reason)}</td>
-      <td style="text-align:center"><button class="exbtn" id="btn-${c.seq}" onclick="toggleDet(${c.seq})">▶</button></td>
-    </tr>
-    <tr class="drow" id="det-${c.seq}"><td colspan="8">
-      <div class="dbox">
-        ${legH?`<div style="padding:8px 20px 0">${legH}</div>`:''}
-        <div class="dgrid">
-          <div class="dcol"><div class="dhead"><span class="dot dot-현행"></span>현 행</div>${oH}</div>
-          <div class="dcol"><div class="dhead"><span class="dot dot-개정"></span>개정(안)</div>${nH}</div>
-        </div>
-        ${r30H}
-        <div class="dreason"><strong>📌 개정사유:</strong>${esc(c.reason)}</div>
+<!-- PHASE 0 -->
+<div class="phase-row" style="border-color:#1D9E75">
+  <div class="phase-top">
+    <div class="phase-label" style="background:#e1f5ee">
+      <span class="phase-num" style="color:#085041">PHASE 0</span>
+      <span class="phase-name" style="color:#085041">기반 완성</span>
+      <span class="phase-period" style="color:#0F6E56">완료 / 진행중</span>
+    </div>
+    <div class="phase-body">
+      <div class="tags"><span class="tag tag-now">진행중</span><span class="tag tag-free">추가비용 ₩0</span><span class="tag tag-gray">KAA752 TYPE 3</span></div>
+      <div class="phase-title">HTML Frame + JS 객체 방식 — FOM 완성</div>
+      <div class="items">
+        <div class="item locked" data-id="p0-1" data-locked="1"><div class="cb-wrap"><div class="cb-box"></div></div><div class="item-text"><span class="item-type type-done">완료</span>Frame HTML 설계 및 뷰어 기능 구현 완료</div></div>
+        <div class="item locked" data-id="p0-2" data-locked="1"><div class="cb-wrap"><div class="cb-box"></div></div><div class="item-text"><span class="item-type type-done">완료</span>FOM 제1장 (30차 개정) 실데이터 입력 완료</div></div>
+        <div class="item locked" data-id="p0-3" data-locked="1"><div class="cb-wrap"><div class="cb-box"></div></div><div class="item-text"><span class="item-type type-done">완료</span>개정 비교·조항 검색·팝업 참조 기능 구현</div></div>
+        <div class="item" data-id="p0-4" onclick="toggle(this)"><div class="cb-wrap"><div class="cb-box"></div></div><div class="item-text">FOM 제2장 이후 나머지 챕터 변환 작업</div></div>
+        <div class="item" data-id="p0-5" onclick="toggle(this)"><div class="cb-wrap"><div class="cb-box"></div></div><div class="item-text">Uncontrolled Copy 워터마크 추가 (KAA752 2.1.7조)</div></div>
+        <div class="item" data-id="p0-6" onclick="toggle(this)"><div class="cb-wrap"><div class="cb-box"></div></div><div class="item-text">문서 분류번호(KAA801) 헤더 표기 추가</div></div>
+        <div class="item key-item" data-id="p0-7" onclick="toggle(this)"><div class="cb-wrap"><div class="cb-box"></div></div><div class="item-text"><span class="item-type type-key">핵심</span>E-SMS에 HTML 파일 PDF 변환 후 등재 (7일 이내, KAA752 3.1.2조)</div></div>
       </div>
-    </td></tr>`;
-  }).join('');
+    </div>
+  </div>
+  <div class="phase-footer">
+    <div class="phase-mini-bar-bg"><div class="phase-mini-bar-fill" id="bar-p0" style="width:0%"></div></div>
+    <div class="phase-progress-text" id="txt-p0">0 / 4</div>
+    <span class="phase-reset" onclick="resetPhase('p0')">초기화</span>
+  </div>
+</div>
+
+<div class="arrow-row">▼</div>
+
+<!-- PHASE 1 -->
+<div class="phase-row" style="border-color:#185FA5">
+  <div class="phase-top">
+    <div class="phase-label" style="background:#e6f1fb">
+      <span class="phase-num" style="color:#042C53">PHASE 1</span>
+      <span class="phase-name" style="color:#042C53">상부 승인</span>
+      <span class="phase-period" style="color:#185FA5">단기 목표</span>
+    </div>
+    <div class="phase-body">
+      <div class="tags"><span class="tag tag-now">POC 시연</span><span class="tag tag-free">추가비용 ₩0</span><span class="tag tag-gray">운항표준평가팀 주관</span></div>
+      <div class="phase-title">FOM 전 챕터 완성 → 경영진 시연 → 전사 확대 승인</div>
+      <div class="items">
+        <div class="item" data-id="p1-1" onclick="toggle(this)"><div class="cb-wrap"><div class="cb-box"></div></div><div class="item-text">FOM 13개 챕터 전체 HTML 변환 완료</div></div>
+        <div class="item" data-id="p1-2" onclick="toggle(this)"><div class="cb-wrap"><div class="cb-box"></div></div><div class="item-text">POC 완성본으로 운항본부장 보고</div></div>
+        <div class="item key-item" data-id="p1-3" onclick="toggle(this)"><div class="cb-wrap"><div class="cb-box"></div></div><div class="item-text"><span class="item-type type-key">핵심</span>포지셔닝: "E-DOC 대체"가 아닌 "KAA752 이행 수준 향상 + EFB 열람 개선"</div></div>
+        <div class="item" data-id="p1-4" onclick="toggle(this)"><div class="cb-wrap"><div class="cb-box"></div></div><div class="item-text">전사 문서 전자화 계획 상부 승인 획득</div></div>
+        <div class="item" data-id="p1-5" onclick="toggle(this)"><div class="cb-wrap"><div class="cb-box"></div></div><div class="item-text">타 부서(정비·운송 등) 확대 일정 수립</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="phase-footer">
+    <div class="phase-mini-bar-bg"><div class="phase-mini-bar-fill" id="bar-p1" style="width:0%"></div></div>
+    <div class="phase-progress-text" id="txt-p1">0 / 5</div>
+    <span class="phase-reset" onclick="resetPhase('p1')">초기화</span>
+  </div>
+</div>
+
+<div class="arrow-row">▼</div>
+
+<!-- PHASE 2 -->
+<div class="phase-row" style="border-color:#EF9F27">
+  <div class="phase-top">
+    <div class="phase-label" style="background:#faeeda">
+      <span class="phase-num" style="color:#412402">PHASE 2</span>
+      <span class="phase-name" style="color:#412402">데이터 분리</span>
+      <span class="phase-period" style="color:#854F0B">승인 후 즉시</span>
+    </div>
+    <div class="phase-body">
+      <div class="tags"><span class="tag tag-free">추가비용 ₩0</span><span class="tag tag-gray">SharePoint 기존 활용</span><span class="tag tag-gray">JSON on SharePoint</span></div>
+      <div class="phase-title">Frame(HTML)과 데이터(JSON)를 분리 — 부서별 독립 편집</div>
+      <div class="items">
+        <div class="item" data-id="p2-1" onclick="toggle(this)"><div class="cb-wrap"><div class="cb-box"></div></div><div class="item-text">규정별 JSON 파일 분리 (fom.json, fuel.json…)</div></div>
+        <div class="item" data-id="p2-2" onclick="toggle(this)"><div class="cb-wrap"><div class="cb-box"></div></div><div class="item-text">Frame HTML이 SharePoint에서 JSON fetch()로 로드</div></div>
+        <div class="item key-item" data-id="p2-3" onclick="toggle(this)"><div class="cb-wrap"><div class="cb-box"></div></div><div class="item-text"><span class="item-type type-key">핵심</span>E-DOC(PDF 원본) ↔ JSON(HTML 열람용) 이원 관리 체계 확립</div></div>
+        <div class="item" data-id="p2-4" onclick="toggle(this)"><div class="cb-wrap"><div class="cb-box"></div></div><div class="item-text">각 부서 담당자가 해당 JSON만 편집하는 분산 관리 구조</div></div>
+        <div class="item" data-id="p2-5" onclick="toggle(this)"><div class="cb-wrap"><div class="cb-box"></div></div><div class="item-text">오프라인 번들 자동 생성 스크립트 (JSON → 자체완결 HTML)</div></div>
+        <div class="item" data-id="p2-6" onclick="toggle(this)"><div class="cb-wrap"><div class="cb-box"></div></div><div class="item-text">EFB MDM 배포 워크플로우 정립</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="phase-footer">
+    <div class="phase-mini-bar-bg"><div class="phase-mini-bar-fill" id="bar-p2" style="width:0%"></div></div>
+    <div class="phase-progress-text" id="txt-p2">0 / 6</div>
+    <span class="phase-reset" onclick="resetPhase('p2')">초기화</span>
+  </div>
+</div>
+
+<div class="arrow-row">▼</div>
+
+<!-- PHASE 3 -->
+<div class="phase-row" style="border-color:#534AB7">
+  <div class="phase-top">
+    <div class="phase-label" style="background:#eeedfe">
+      <span class="phase-num" style="color:#26215C">PHASE 3</span>
+      <span class="phase-name" style="color:#26215C">DB 전환</span>
+      <span class="phase-period" style="color:#534AB7">중기 / 선택</span>
+    </div>
+    <div class="phase-body">
+      <div class="tags"><span class="tag tag-free">추가비용 ₩0</span><span class="tag tag-gray">M365 SharePoint Lists</span><span class="tag tag-gray">또는 SQLite WASM</span></div>
+      <div class="phase-title">JSON → 진짜 DB — 전사 규모 대응</div>
+      <div class="items">
+        <div class="item" data-id="p3-1" onclick="toggle(this)"><div class="cb-wrap"><div class="cb-box"></div></div><div class="item-text">[A안] SharePoint Lists REST API — M365 기존 계약, 추가비용 ₩0</div></div>
+        <div class="item" data-id="p3-2" onclick="toggle(this)"><div class="cb-wrap"><div class="cb-box"></div></div><div class="item-text">[B안] SQLite WASM — .sqlite 파일 SharePoint 저장, 서버 불필요, ₩0</div></div>
+        <div class="item key-item" data-id="p3-3" onclick="toggle(this)"><div class="cb-wrap"><div class="cb-box"></div></div><div class="item-text"><span class="item-type type-key">핵심</span>보안: 라이브러리 폐쇄망 내부 호스팅으로 외부 의존성 완전 차단</div></div>
+        <div class="item" data-id="p3-4" onclick="toggle(this)"><div class="cb-wrap"><div class="cb-box"></div></div><div class="item-text">규정 간 실시간 cross-reference 자동 연동</div></div>
+        <div class="item" data-id="p3-5" onclick="toggle(this)"><div class="cb-wrap"><div class="cb-box"></div></div><div class="item-text">개정 시 영향받는 타 문서 자동 탐지 알림</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="phase-footer">
+    <div class="phase-mini-bar-bg"><div class="phase-mini-bar-fill" id="bar-p3" style="width:0%"></div></div>
+    <div class="phase-progress-text" id="txt-p3">0 / 5</div>
+    <span class="phase-reset" onclick="resetPhase('p3')">초기화</span>
+  </div>
+</div>
+
+<div class="arrow-row">▼</div>
+
+<!-- PHASE 4 -->
+<div class="phase-row" style="border-color:#888780">
+  <div class="phase-top">
+    <div class="phase-label" style="background:#f1efe8">
+      <span class="phase-num" style="color:#2C2C2A">PHASE 4</span>
+      <span class="phase-name" style="color:#2C2C2A">AI 연동</span>
+      <span class="phase-period" style="color:#5F5E5A">장기 비전</span>
+    </div>
+    <div class="phase-body">
+      <div class="tags"><span class="tag tag-warn">예산 검토 필요</span><span class="tag tag-gray">전사 승인 필요</span></div>
+      <div class="phase-title">구조화 데이터 기반 AI 활용 — 행정안전부 AI 친화 문서 트렌드 대응</div>
+      <div class="items">
+        <div class="item" data-id="p4-1" onclick="toggle(this)"><div class="cb-wrap"><div class="cb-box"></div></div><div class="item-text">항공안전법·운항기술기준 개정 시 영향 조항 자동 분석</div></div>
+        <div class="item" data-id="p4-2" onclick="toggle(this)"><div class="cb-wrap"><div class="cb-box"></div></div><div class="item-text">제작사 매뉴얼(FCOM·AFM) 변경 대비 사내 규정 상충 검증</div></div>
+        <div class="item" data-id="p4-3" onclick="toggle(this)"><div class="cb-wrap"><div class="cb-box"></div></div><div class="item-text">특정 사건 발생 시 관련 규정 위반 여부 즉시 조회</div></div>
+        <div class="item" data-id="p4-4" onclick="toggle(this)"><div class="cb-wrap"><div class="cb-box"></div></div><div class="item-text">IOSA 심사 대비 규정 준수 현황 자동 점검</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="phase-footer">
+    <div class="phase-mini-bar-bg"><div class="phase-mini-bar-fill" id="bar-p4" style="width:0%"></div></div>
+    <div class="phase-progress-text" id="txt-p4">0 / 4</div>
+    <span class="phase-reset" onclick="resetPhase('p4')">초기화</span>
+  </div>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-cb" style="background:#1D9E75"></div>완료 처리됨</div>
+  <div class="legend-item"><div class="legend-cb" style="background:#185FA5"></div>핵심 전략 항목</div>
+  <div class="legend-item"><div class="legend-cb" style="background:#a8d5b8;border:0.5px solid #1D9E75"></div>이미 완료 (고정)</div>
+  <div class="legend-note">체크 상태는 이 브라우저에 자동 저장됩니다</div>
+</div>
+
+</div>
+<script>
+const KEY = 'airzeta_roadmap_v2';
+const PHASES = [
+  {id:'p0', label:'Phase 0', items:['p0-4','p0-5','p0-6','p0-7']},
+  {id:'p1', label:'Phase 1', items:['p1-1','p1-2','p1-3','p1-4','p1-5']},
+  {id:'p2', label:'Phase 2', items:['p2-1','p2-2','p2-3','p2-4','p2-5','p2-6']},
+  {id:'p3', label:'Phase 3', items:['p3-1','p3-2','p3-3','p3-4','p3-5']},
+  {id:'p4', label:'Phase 4', items:['p4-1','p4-2','p4-3','p4-4']},
+];
+const LOCKED = ['p0-1','p0-2','p0-3'];
+
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{};}catch{return {};}}
+function save(s){localStorage.setItem(KEY,JSON.stringify(s));}
+
+function toggle(el){
+  if(el.dataset.locked) return;
+  const id=el.dataset.id;
+  const s=load();
+  s[id]=!s[id];
+  save(s);
+  applyItem(el,s[id]);
+  updateAll();
 }
 
-function toggleDet(seq){
-  const det=document.getElementById(`det-${seq}`);
-  const btn=document.getElementById(`btn-${seq}`);
-  const row=document.getElementById(`row-${seq}`);
-  const open=det.classList.contains('vis');
-  det.classList.toggle('vis',!open);
-  btn.classList.toggle('open',!open);
-  row.classList.toggle('expanded',!open);
-}
-function toggleR30(seq,btn){
-  const el=document.getElementById(`r30c-${seq}`);
-  const isExpanded=el.classList.toggle('expanded');
-  const full=el.getAttribute('data-full');
-  if(isExpanded){
-    el.innerHTML=full;
-    btn.textContent='접기 ▲';
-  } else {
-    el.innerHTML=full.substring(0,180)+'…';
-    btn.textContent='더 보기 ▼';
-  }
+function applyItem(el,checked){
+  if(checked){el.classList.add('checked','completed');}
+  else{el.classList.remove('checked','completed');}
 }
 
-// ── Pagination ───────────────────────────────────────────────────────────
-function renderPg(){
-  const total=Math.ceil(filtered.length/PS);
-  const pg=document.getElementById('pg');
-  if(total<=1){pg.innerHTML='';return;}
-  let h=`<button class="pb" onclick="goP(${page-1})" ${page===1?'disabled':''}>‹</button>`;
-  for(let i=1;i<=total;i++){
-    if(i===1||i===total||(i>=page-2&&i<=page+2))h+=`<button class="pb${i===page?' active':''}" onclick="goP(${i})">${i}</button>`;
-    else if(i===page-3||i===page+3)h+=`<span class="pi">…</span>`;
-  }
-  h+=`<button class="pb" onclick="goP(${page+1})" ${page===total?'disabled':''}>›</button>`;
-  h+=`<span class="pi">${page} / ${total} 페이지</span>`;
-  pg.innerHTML=h;
-}
-function goP(p){
-  const total=Math.ceil(filtered.length/PS);
-  if(p<1||p>total)return;
-  page=p;renderTable();renderPg();
-  window.scrollTo({top:0,behavior:'smooth'});
-}
-
-// ── CSV Export ───────────────────────────────────────────────────────────
-function exportCSV(){
-  const hdr=['순번','장','항목','구분','현행','개정안','개정사유','R30 출처'];
-  const rows=filtered.map((c,i)=>[i+1,c.chapter,c.section,c.type,c.orig,c.new,c.reason,c.r30_chapter||'']);
-  const csv=[hdr,...rows].map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'}));
-  a.download='에어제타_FOM_신구대조표.csv';a.click();
+function updateAll(){
+  const s=load();
+  let total=0,done=0;
+  const stats=document.getElementById('phase-stats');
+  stats.innerHTML='';
+  PHASES.forEach(ph=>{
+    const checked=ph.items.filter(id=>s[id]).length;
+    const tot=ph.items.length;
+    total+=tot; done+=checked;
+    const pct=tot>0?Math.round(checked/tot*100):0;
+    const bar=document.getElementById('bar-'+ph.id);
+    const txt=document.getElementById('txt-'+ph.id);
+    if(bar) bar.style.width=pct+'%';
+    if(txt) txt.textContent=checked+' / '+tot;
+    const pill=document.createElement('span');
+    pill.className='stat-pill'+(checked===tot?' done':(checked>0?' active':''));
+    pill.textContent=ph.label+' '+checked+'/'+tot;
+    stats.appendChild(pill);
+  });
+  const pct=total>0?Math.round(done/total*100):0;
+  document.getElementById('overall-bar').style.width=pct+'%';
+  document.getElementById('overall-count').textContent=done+' / '+total+' 완료 ('+pct+'%)';
 }
 
-// ── Init ────────────────────────────────────────────────────────────────
-document.querySelectorAll('[data-fc]').forEach(b=>b.addEventListener('click',()=>filterChapter(b.dataset.fc)));
-document.querySelectorAll('[data-ft]').forEach(b=>b.addEventListener('click',()=>filterType(b.dataset.ft)));
-document.getElementById('srch').addEventListener('input',e=>{fq=e.target.value;page=1;applyFilters();});
-renderSummary();applyFilters();
+function resetPhase(pid){
+  if(!confirm('이 Phase의 체크 항목을 초기화할까요?')) return;
+  const s=load();
+  const ph=PHASES.find(p=>p.id===pid);
+  if(!ph) return;
+  ph.items.forEach(id=>{
+    delete s[id];
+    const el=document.querySelector('[data-id="'+id+'"]');
+    if(el) applyItem(el,false);
+  });
+  save(s); updateAll();
+}
+
+function resetAll(){
+  if(!confirm('전체 체크 항목을 초기화할까요?')) return;
+  const s={};
+  save(s);
+  PHASES.forEach(ph=>ph.items.forEach(id=>{
+    const el=document.querySelector('[data-id="'+id+'"]');
+    if(el) applyItem(el,false);
+  }));
+  updateAll();
+}
+
+(function init(){
+  const s=load();
+  // Apply locked items (always checked)
+  LOCKED.forEach(id=>{
+    const el=document.querySelector('[data-id="'+id+'"]');
+    if(el){el.classList.add('checked'); el.querySelector('.cb-box').style.cssText='background:#a8d5b8;border-color:#a8d5b8';}
+  });
+  // Apply saved state
+  PHASES.forEach(ph=>ph.items.forEach(id=>{
+    const el=document.querySelector('[data-id="'+id+'"]');
+    if(el) applyItem(el,!!s[id]);
+  }));
+  updateAll();
+})();
 </script>
 </body>
 </html>
